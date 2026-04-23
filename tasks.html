@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SSL Certificate Notification - Client List</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-shield-alt"></i>
+                <span>SSL Notify</span>
+            </div>
+            <nav class="nav">
+                <a href="index.html">Add Client</a>
+                <a href="tasks.html" class="active">Client List</a>
+                <a href="scheduler.html"><i class="fas fa-clock"></i> Auto Scheduler</a>
+            </nav>
+        </header>
+
+        <!-- Page Title -->
+        <section class="page-title">
+            <h1><i class="fas fa-users"></i> Client List</h1>
+            <p>View and manage all clients with scheduled SSL certificate expiry notifications.</p>
+        </section>
+
+        <!-- Stats Cards -->
+        <section class="stats-section">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon pending">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="pendingCount">0</span>
+                        <span class="stat-label">Pending</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon completed">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="completedCount">0</span>
+                        <span class="stat-label">Sent</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon total">
+                        <i class="fas fa-list"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="totalCount">0</span>
+                        <span class="stat-label">Total Clients</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Client List Section -->
+        <section id="clients" class="tasks-section">
+            <div class="section-header">
+                <h2><i class="fas fa-list"></i> All Clients</h2>
+                <div class="section-actions">
+                    <button class="btn btn-primary" id="runAllPendingBtn">
+                        <i class="fas fa-paper-plane"></i>
+                        Send All Pending
+                    </button>
+                </div>
+            </div>
+
+            <!-- Client List Table -->
+            <div class="table-container">
+                <table class="tasks-table" id="tasksTable">
+                    <thead>
+                        <tr>
+                            <th>Organization</th>
+                            <th>Contact Name</th>
+                            <th>Email</th>
+                            <th>Certificate Expiry</th>
+                            <th>Scheduled For</th>
+                            <th>Email Sent</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tasksTableBody">
+                        <!-- Data will be loaded here dynamically -->
+                    </tbody>
+                </table>
+                <div id="noTasks" class="no-data" style="display: none;">
+                    <i class="fas fa-users"></i>
+                    <p>No clients found. <a href="index.html">Add a client</a> to get started.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Edit Client Modal -->
+        <div id="editModal" class="modal" style="display: none;">
+            <div class="modal-content modal-large">
+                <div class="modal-header">
+                    <h3><i class="fas fa-edit"></i> Edit Client Details</h3>
+                    <button class="modal-close" id="closeEditModal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="editForm">
+                        <input type="hidden" id="editId">
+                        <div class="form-row">
+                            <div class="form-group half">
+                                <label>Organization</label>
+                                <input type="text" id="editOrganization" required>
+                            </div>
+                            <div class="form-group half">
+                                <label>Contact Name</label>
+                                <input type="text" id="editClientName" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="editClientEmail" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Website URLs (one per line)</label>
+                            <textarea id="editWebsites" rows="3"></textarea>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group half">
+                                <label>Certificate Type</label>
+                                <select id="editCertificateType">
+                                    <option value="Standard SSL">Standard SSL (DV)</option>
+                                    <option value="Organization Validated">Organization Validated (OV)</option>
+                                    <option value="Extended Validation">Extended Validation (EV)</option>
+                                    <option value="Wildcard SSL">Wildcard SSL</option>
+                                    <option value="Multi-Domain SSL">Multi-Domain SSL (SAN)</option>
+                                </select>
+                            </div>
+                            <div class="form-group half">
+                                <label>Certificate Expiry Date</label>
+                                <input type="date" id="editExpiryDate" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Schedule Email For</label>
+                            <input type="datetime-local" id="editScheduledDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email Message</label>
+                            <textarea id="editMessage" rows="5"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Status</label>
+                            <select id="editActiveStatus">
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" id="cancelEditBtn">Cancel</button>
+                    <button class="btn btn-primary" id="saveEditBtn">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Send Now Modal -->
+        <div id="sendNowModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-paper-plane"></i> Send Email Now</h3>
+                    <button class="modal-close" id="closeSendModal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p>Send notification email to: <strong id="sendToName"></strong></p>
+                    <div class="form-group">
+                        <label for="sendNowMessage">
+                            <i class="fas fa-comment-alt"></i>
+                            Message
+                        </label>
+                        <textarea id="sendNowMessage" rows="6">Dear [Client Name],
+
+This is to inform you that the SSL certificate for your website(s) is expiring soon and needs to be renewed.
+
+To ensure uninterrupted security and avoid browser warnings for your visitors, please update your SSL certificate at your earliest convenience.
+
+If you would like us to handle the renewal for you, please contact us and we will be happy to assist.
+
+Best regards,
+Your Web Hosting Team</textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" id="cancelSendBtn">Cancel</button>
+                    <button class="btn btn-primary" id="confirmSendBtn">
+                        <i class="fas fa-paper-plane"></i>
+                        Send Now
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Delete Confirmation Modal -->
+        <div id="deleteModal" class="modal" style="display: none;">
+            <div class="modal-content modal-small">
+                <div class="modal-header">
+                    <h3><i class="fas fa-exclamation-triangle"></i> Confirm Delete</h3>
+                    <button class="modal-close" id="closeDeleteModal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to delete <strong id="deleteItemName"></strong>?</p>
+                    <p class="text-muted">This action cannot be undone.</p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" id="cancelDeleteBtn">Cancel</button>
+                    <button class="btn btn-danger" id="confirmDeleteBtn">
+                        <i class="fas fa-trash"></i>
+                        Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>SSL Notify</span>
+                </div>
+                <p>&copy; 2026 SSL Notify. All rights reserved.</p>
+            </div>
+        </footer>
+    </div>
+
+    <script src="js/tasks.js"></script>
+    <script src="js/auto-scheduler.js"></script>
+</body>
+</html>
